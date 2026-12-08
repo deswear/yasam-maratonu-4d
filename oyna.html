@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="referrer" content="no-referrer" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-RaKr4jQ6oAOxdPd4IlpuxHimvsn4Gfs8eoT8OfV8nIY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-0A1p913ClqYQeBB4rACVcsHNrhIvFFI5g4E6QRMAyY8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none';" />
   <title>Yaşam Maratonu 4D — Hızlı Başlat / Quick Launch</title>
   <style>
     :root {
@@ -209,46 +209,6 @@
       flex-wrap: wrap;
       margin-bottom: 0.6rem;
     }
-    .profile-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 0.65rem;
-    }
-    .profile-btn {
-      text-align: left;
-      padding: 0.7rem 0.9rem;
-      border-radius: 10px;
-      background: rgba(15, 23, 42, 0.85);
-      border: 1px solid rgba(148, 163, 184, 0.28);
-      color: var(--text);
-      cursor: pointer;
-      transition: border-color 0.15s ease, background 0.15s ease;
-    }
-    .profile-btn:hover {
-      border-color: var(--accent);
-    }
-    .profile-btn.active {
-      border-color: var(--gold);
-      background: rgba(245, 185, 66, 0.14);
-      box-shadow: 0 0 0 1px rgba(245, 185, 66, 0.35);
-    }
-    .profile-btn strong {
-      display: block;
-      font-size: 0.88rem;
-      color: var(--gold);
-      margin-bottom: 0.2rem;
-    }
-    .profile-btn span {
-      display: block;
-      font-size: 0.76rem;
-      color: var(--muted);
-      line-height: 1.35;
-    }
-    .profile-hint {
-      margin: 0.55rem 0 0;
-      font-size: 0.78rem;
-      color: var(--muted);
-    }
     .tools-row {
       display: flex;
       flex-wrap: wrap;
@@ -321,24 +281,6 @@
       </div>
     </div>
 
-    <section class="panel-box" id="profileSelector" aria-label="Başlatma Profili / Launch Profile">
-      <div class="panel-head">
-        <span class="diag-title">Başlatma Profili / Launch Profile</span>
-        <span class="diag-chip ok" id="profileBadge">Profil: Desktop 4D</span>
-      </div>
-      <div class="profile-grid">
-        <button type="button" class="profile-btn" id="profileDesktop" data-profile="desktop" aria-pressed="true">
-          <strong>Desktop 4D</strong>
-          <span>Tam 4D gölgelendirici, WASD/Fare kontrolü ve yüksek çözünürlük</span>
-        </button>
-        <button type="button" class="profile-btn" id="profileTouch" data-profile="touch" aria-pressed="false">
-          <strong>Touch-Optimized</strong>
-          <span>Dokunmatik sanal pad, kaydırma ve mobil pil/DPR optimizasyonu</span>
-        </button>
-      </div>
-      <p class="profile-hint" id="profileHint">Seçilen profil URL parametresi ve tarayıcı tercihi olarak saklanır.</p>
-    </section>
-
     <section class="panel-box" id="telemetryPanel" aria-label="Kayıt Verisi Telemetrisi ve Güvenli Sıfırlama">
       <div class="panel-head">
         <span class="diag-title">Kayıt Verisi Telemetrisi / Save-Data Inspector</span>
@@ -392,17 +334,12 @@
 
   <script>
     (function () {
-      const PROFILE_KEY = "ym4d_launch_profile";
       const APP_STORAGE_PREFIXES = ["ym4d_", "yasam_maratonu_4d_"];
       const APP_CACHE_PREFIXES = ["yasam-maratonu-4d", "yasam_maratonu_4d", "ym4d"];
 
       const playBtn = document.getElementById("playNow");
       const toggleBtn = document.getElementById("toggleTimer");
       const timerText = document.getElementById("timerText");
-      const profileDesktopBtn = document.getElementById("profileDesktop");
-      const profileTouchBtn = document.getElementById("profileTouch");
-      const profileBadge = document.getElementById("profileBadge");
-      const profileHint = document.getElementById("profileHint");
 
       const params = new URLSearchParams(window.location.search);
       const stayRequested = params.get("stay") === "1";
@@ -467,19 +404,6 @@
         return false;
       }
 
-      function detectDefaultProfile() {
-        const q = (params.get("profile") || "").toLowerCase();
-        if (q === "desktop" || q === "touch") return q;
-        try {
-          const saved = (localStorage.getItem(PROFILE_KEY) || "").toLowerCase();
-          if (saved === "desktop" || saved === "touch") return saved;
-        } catch (e) {}
-        const isCoarse = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
-        return isCoarse ? "touch" : "desktop";
-      }
-
-      let activeProfile = detectDefaultProfile();
-
       function sanitizeHash(rawHash) {
         if (typeof rawHash !== "string") return "";
         return /^#[A-Za-z0-9_/-]{1,64}$/.test(rawHash) ? rawHash : "";
@@ -496,41 +420,8 @@
             p.set(k, v);
           }
         }
-        p.set("profile", activeProfile === "touch" ? "touch" : "desktop");
-        p.set("touch", activeProfile === "touch" ? "1" : "0");
         const qs = p.toString();
         return "./index.html" + (qs ? "?" + qs : "") + sanitizeHash(window.location.hash);
-      }
-
-      function applyProfile(profile, userTriggered) {
-        activeProfile = profile === "touch" ? "touch" : "desktop";
-        try {
-          localStorage.setItem(PROFILE_KEY, activeProfile);
-        } catch (e) {}
-        if (profileDesktopBtn) {
-          const isDesk = activeProfile === "desktop";
-          profileDesktopBtn.classList.toggle("active", isDesk);
-          profileDesktopBtn.setAttribute("aria-pressed", String(isDesk));
-        }
-        if (profileTouchBtn) {
-          const isTouch = activeProfile === "touch";
-          profileTouchBtn.classList.toggle("active", isTouch);
-          profileTouchBtn.setAttribute("aria-pressed", String(isTouch));
-        }
-        if (profileBadge) {
-          profileBadge.textContent = activeProfile === "touch" ? "Profil: Touch-Optimized" : "Profil: Desktop 4D";
-        }
-        if (profileHint) {
-          profileHint.textContent =
-            activeProfile === "touch"
-              ? "Aktif profil: Touch-Optimized (?profile=touch&touch=1 — mobil dokunmatik kontroller etkin)."
-              : "Aktif profil: Desktop 4D (?profile=desktop&touch=0 — tam 4D masaüstü görünümü etkin).";
-        }
-        if (playBtn) playBtn.setAttribute("href", buildTargetUrl());
-        if (userTriggered) {
-          pauseCountdown("Başlatma profili güncellendi. Hazır olduğunuzda 'Hemen Oyna' düğmesine basın.");
-          inspectSaveTelemetry();
-        }
       }
 
       function pauseCountdown(reason) {
@@ -814,23 +705,15 @@
         } catch (e) {
           if (statusEl) statusEl.textContent = "Kayıt verisi sıfırlanırken hata oluştu.";
         }
-        applyProfile("desktop", false);
         inspectSaveTelemetry();
       }
 
-      applyProfile(activeProfile, false);
+      if (playBtn) playBtn.setAttribute("href", buildTargetUrl());
       if (stayRequested) {
         pauseCountdown("Otomatik başlatma duraklatıldı (?stay=1). Hazır olduğunuzda 'Hemen Oyna' düğmesine basın.");
       }
       runDeviceDiagnostics();
       inspectSaveTelemetry();
-
-      if (profileDesktopBtn) {
-        profileDesktopBtn.addEventListener("click", function () { applyProfile("desktop", true); });
-      }
-      if (profileTouchBtn) {
-        profileTouchBtn.addEventListener("click", function () { applyProfile("touch", true); });
-      }
 
       const refreshBtn = document.getElementById("refreshTelemetry");
       if (refreshBtn) {

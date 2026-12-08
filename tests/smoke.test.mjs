@@ -49,8 +49,7 @@ function createOynaHarness(options = {}) {
   });
 
   for (const id of [
-    'playNow', 'toggleTimer', 'timerText', 'profileDesktop', 'profileTouch',
-    'profileBadge', 'profileHint', 'diagWebgl', 'diagCpu', 'diagAudio',
+    'playNow', 'toggleTimer', 'timerText', 'diagWebgl', 'diagCpu', 'diagAudio',
     'telIdb', 'telQuota', 'telCache', 'telLocal', 'refreshTelemetry',
     'clearCacheBtn', 'resetSaveBtn', 'saveResetConfirm', 'confirmResetSaveBtn',
     'cancelResetSaveBtn', 'resetStatus', 'countdown'
@@ -230,7 +229,7 @@ test('oyna.html scopes SW, cache, IndexedDB, and localStorage resets strictly to
   await harness.elements.get('confirmResetSaveBtn').listeners.click();
   assert.equal(harness.store.has('ym4d_custom'), false);
   assert.equal(harness.store.has('yasam_maratonu_4d_flags'), false);
-  assert.equal(harness.store.get('ym4d_launch_profile'), 'desktop');
+  assert.equal(harness.store.has('ym4d_launch_profile'), false);
   assert.equal(harness.store.get('yasam_maratonu_dunya_save_v4'), '{"day":7}');
   assert.equal(harness.store.get('yasam_maratonu_launch_profile'), 'touch');
   assert.equal(harness.store.get('unrelated_key'), 'keep');
@@ -257,6 +256,6 @@ test('oyna.html targets ./index.html for both https and file:// launches', () =>
   });
   assert.equal(
     fileHarness.elements.get('playNow').getAttribute('href'),
-    './index.html?stay=1&profile=desktop&touch=0'
+    './index.html?stay=1'
   );
 });
