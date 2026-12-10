@@ -41,8 +41,7 @@ function runOynaLauncher(search, hash, options = {}) {
     getContext() { return {}; }
   });
   for (const id of [
-    'playNow', 'toggleTimer', 'timerText', 'profileDesktop', 'profileTouch',
-    'profileBadge', 'profileHint', 'diagWebgl', 'diagCpu', 'diagAudio',
+    'playNow', 'toggleTimer', 'timerText', 'diagWebgl', 'diagCpu', 'diagAudio',
     'telIdb', 'telQuota', 'telCache', 'telLocal', 'refreshTelemetry',
     'clearCacheBtn', 'resetSaveBtn', 'saveResetConfirm', 'confirmResetSaveBtn',
     'cancelResetSaveBtn', 'resetStatus', 'countdown'
@@ -158,25 +157,25 @@ test('oyna.html allowlists URL query parameters and rejects unsafe hashes', () =
     '?profile=touch&stay=1&evil=<script>&redirect=https://evil.test&__proto__=polluted&lang=en',
     '#javascript:alert(1)'
   );
-  assert.equal(res.elements.get('playNow').getAttribute('href'), './index.html?stay=1&lang=en&profile=touch&touch=1');
+  assert.equal(res.elements.get('playNow').getAttribute('href'), './index.html?stay=1&lang=en');
 
   const res2 = runOynaLauncher('?profile=desktop&debug=1', '#hud/slot_2');
-  assert.equal(res2.elements.get('playNow').getAttribute('href'), './index.html?debug=1&profile=desktop&touch=0#hud/slot_2');
+  assert.equal(res2.elements.get('playNow').getAttribute('href'), './index.html?debug=1#hud/slot_2');
 
   const res3 = runOynaLauncher('?profile=invalid', '#//evil.example');
-  assert.equal(res3.elements.get('playNow').getAttribute('href'), './index.html?profile=desktop&touch=0');
+  assert.equal(res3.elements.get('playNow').getAttribute('href'), './index.html');
 });
 
 test('oyna.html handles tampered or throwing localStorage gracefully', async () => {
   const tampered = runOynaLauncher('', '', {
     storageSeed: { ym4d_launch_profile: '<img src=x onerror=1>' }
   });
-  assert.equal(tampered.elements.get('playNow').getAttribute('href'), './index.html?profile=desktop&touch=0');
-  assert.equal(tampered.store.get('ym4d_launch_profile'), 'desktop');
+  assert.equal(tampered.elements.get('playNow').getAttribute('href'), './index.html');
+  assert.equal(tampered.store.get('ym4d_launch_profile'), '<img src=x onerror=1>');
 
   const blocked = runOynaLauncher('?stay=1', '', { throwStorage: true });
   await new Promise((resolve) => setImmediate(resolve));
-  assert.equal(blocked.elements.get('playNow').getAttribute('href'), './index.html?stay=1&profile=desktop&touch=0');
+  assert.equal(blocked.elements.get('playNow').getAttribute('href'), './index.html?stay=1');
   assert.equal(blocked.elements.get('telLocal').textContent, 'LocalStorage: Kapalı');
 });
 
@@ -193,10 +192,10 @@ test('oyna.html countdown resume uses safe DOM nodes and reset removes only ym4d
   assert.equal(children[1].id, 'countdown');
   assert.equal(children[1].textContent, '3');
 
-  // Confirm save reset removes ym4d_ keys (then re-applies desktop profile) and keeps unrelated keys
+  // Confirm save reset removes ym4d_ keys and keeps unrelated keys
   await res.elements.get('confirmResetSaveBtn').listeners.click();
   assert.equal(res.store.has('ym4d_extra'), false);
-  assert.equal(res.store.get('ym4d_launch_profile'), 'desktop');
+  assert.equal(res.store.has('ym4d_launch_profile'), false);
   assert.equal(res.store.get('unrelated_key'), 'keep');
 });
 
