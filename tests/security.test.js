@@ -199,6 +199,23 @@ test('oyna.html countdown resume uses safe DOM nodes and reset removes only ym4d
   assert.equal(res.store.get('unrelated_key'), 'keep');
 });
 
+test('oyna.html remembers a valid autolaunch preference and ignores corrupt values', () => {
+  const corrupt = runOynaLauncher('', '', {
+    storageSeed: { ym4d_autolaunch: '<img src=x onerror=alert(1)>' }
+  });
+  assert.doesNotMatch(corrupt.elements.get('toggleTimer').textContent, /Devam Ettir|Resume/);
+  assert.equal(corrupt.store.get('ym4d_autolaunch'), '<img src=x onerror=alert(1)>');
+  assert.doesNotMatch(corrupt.elements.get('timerText').textContent, /kapalı|<img|onerror/i);
+
+  const off = runOynaLauncher('', '', { storageSeed: { ym4d_autolaunch: 'off' } });
+  assert.match(off.elements.get('toggleTimer').textContent, /Devam Ettir|Resume/);
+  assert.match(off.elements.get('timerText').textContent, /kapalı/i);
+
+  off.elements.get('toggleTimer').listeners.click();
+  assert.equal(off.store.get('ym4d_autolaunch'), 'on');
+  assert.equal(off.elements.get('timerText').children[1].textContent, '3');
+});
+
 test('pre-compiled Godot WebAssembly/PCK/engine files remain untouched', () => {
   for (const bin of ['index.wasm', 'index.pck', 'index.js', 'index.audio.worklet.js']) {
     assert.ok(fs.existsSync(path.join(ROOT, bin)), `${bin} must exist`);
