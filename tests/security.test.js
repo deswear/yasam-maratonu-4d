@@ -68,8 +68,18 @@ function runOynaLauncher(search, hash, options = {}) {
 
   let replacedUrl = null;
   const timers = [];
+  const timeouts = new Map();
+  let nextTimeoutId = 1;
+  const launchCard = {
+    classList: {
+      classes: new Set(),
+      add(c) { this.classes.add(c); },
+      remove(c) { this.classes.delete(c); }
+    }
+  };
   const doc = {
     getElementById: (id) => elements.get(id) || null,
+    querySelector: (sel) => (sel === '.launch-card' ? launchCard : null),
     createElement: (tag) => ({ tag, id: '', textContent: '', getContext: () => ({}) }),
     createTextNode: (text) => ({ type: 'text', textContent: text })
   };
@@ -80,6 +90,7 @@ function runOynaLauncher(search, hash, options = {}) {
       hash,
       replace: (u) => { replacedUrl = u; }
     },
+    addEventListener: () => {},
     matchMedia: () => ({ matches: false }),
     WebGL2RenderingContext: function () {},
     AudioContext: function () {},
@@ -95,11 +106,13 @@ function runOynaLauncher(search, hash, options = {}) {
     URL,
     URLSearchParams,
     setInterval: (fn) => { timers.push(fn); return timers.length; },
-    clearInterval: () => {}
+    clearInterval: () => {},
+    setTimeout: (fn) => { const id = nextTimeoutId++; timeouts.set(id, fn); return id; },
+    clearTimeout: (id) => { timeouts.delete(id); }
   };
 
   vm.runInNewContext(scriptMatch[1], sandbox, { filename: 'oyna.html' });
-  return { elements, store, getReplacedUrl: () => replacedUrl };
+  return { elements, store, timers, timeouts, launchCard, getReplacedUrl: () => replacedUrl };
 }
 
 test('inline scripts in index.html and oyna.html are syntactically valid JS', () => {
@@ -179,18 +192,36 @@ test('oyna.html handles tampered or throwing localStorage gracefully', async () 
   assert.equal(blocked.elements.get('telLocal').textContent, 'LocalStorage: Kapalı');
 });
 
-test('oyna.html countdown resume uses safe DOM nodes and reset removes only ym4d_ keys', async () => {
-  const res = runOynaLauncher('?stay=1', '', {
+test('oyna.html countdown can be cancelled during fade-out and resumed cleanly, and reset removes only ym4d_ keys', async () => {
+  const res = runOynaLauncher('', '', {
     storageSeed: { ym4d_launch_profile: 'touch', ym4d_extra: '1', unrelated_key: 'keep' }
   });
 
-  // Resume countdown
+  // Tick 3 seconds to trigger 200ms fade-out launch timeout
+  res.timers[0]();
+  res.timers[0]();
+  res.timers[0]();
+  assert.equal(res.timeouts.size, 1);
+  assert.equal(res.launchCard.classList.classes.has('is-leaving'), true);
+
+  // Clicking pause during 200ms fade-out cancels navigation and removes .is-leaving
+  res.elements.get('toggleTimer').listeners.click();
+  assert.equal(res.timeouts.size, 0);
+  assert.equal(res.launchCard.classList.classes.has('is-leaving'), false);
+  assert.equal(res.getReplacedUrl(), null);
+
+  // Resuming restarts countdown from 3 and completes navigation cleanly
   res.elements.get('toggleTimer').listeners.click();
   const children = res.elements.get('timerText').children;
   assert.equal(children.length, 3);
   assert.equal(children[1].tag, 'strong');
   assert.equal(children[1].id, 'countdown');
   assert.equal(children[1].textContent, '3');
+  res.timers[0]();
+  res.timers[0]();
+  res.timers[0]();
+  for (const fn of res.timeouts.values()) fn();
+  assert.equal(res.getReplacedUrl(), './index.html');
 
   // Confirm save reset removes ym4d_ keys and keeps unrelated keys
   await res.elements.get('confirmResetSaveBtn').listeners.click();
@@ -216,12 +247,24 @@ test('oyna.html remembers a valid autolaunch preference and ignores corrupt valu
   assert.equal(off.elements.get('timerText').children[1].textContent, '3');
 });
 
-test('pre-compiled Godot WebAssembly/PCK/engine files remain untouched', () => {
-  for (const bin of ['index.wasm', 'index.pck', 'index.js', 'index.audio.worklet.js']) {
-    assert.ok(fs.existsSync(path.join(ROOT, bin)), `${bin} must exist`);
+test('pre-compiled Godot WebAssembly/PCK/engine files remain untouched with exact SHA-256 digests', () => {
+  const crypto = require('node:crypto');
+  const expectedHashes = {
+    'index.wasm': 'fe5cebc590758c10bc4469be5a591e28edbde5ec8f458f21baeb83db50d028b9',
+    'index.pck': 'a6401a9255abae5d161d5be472cabe4decf729c0914ad12c589cdef70796b6a8',
+    'index.js': '8b649683883a8be172e229a0479503d50cd5245ebf87aa71fda70bf720824075',
+    'index.audio.worklet.js': '5b476a9c9ce642c0ee4256436d1bc31d9c38f868aca0f9a8e2a57c18d2dec2a3'
+  };
+  for (const [bin, expected] of Object.entries(expectedHashes)) {
+    const full = path.join(ROOT, bin);
+    assert.ok(fs.existsSync(full), `${bin} must exist`);
+    const actual = crypto.createHash('sha256').update(fs.readFileSync(full)).digest('hex');
+    assert.equal(actual, expected, `Godot export file ${bin} SHA-256 digest must NEVER change`);
   }
-  const diff = execFileSync('git', ['diff', '--name-only'], { cwd: ROOT, encoding: 'utf8' });
-  for (const bin of ['index.wasm', 'index.pck', 'index.js', 'index.audio.worklet.js']) {
-    assert.ok(!diff.split('\n').includes(bin), `Godot export file ${bin} must NEVER be modified`);
+  const unstaged = execFileSync('git', ['diff', '--name-only'], { cwd: ROOT, encoding: 'utf8' });
+  const staged = execFileSync('git', ['diff', '--cached', '--name-only'], { cwd: ROOT, encoding: 'utf8' });
+  for (const bin of Object.keys(expectedHashes)) {
+    assert.ok(!unstaged.split('\n').includes(bin), `Godot export file ${bin} must NEVER be modified`);
+    assert.ok(!staged.split('\n').includes(bin), `Godot export file ${bin} must NEVER be staged`);
   }
 });

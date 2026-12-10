@@ -17,11 +17,11 @@
 		<meta name="twitter:title" content="Yaşam Maratonu 4D">
 		<meta name="twitter:description" content="İzometrik bir yaşam ve zaman maratonu. An isometric life-and-time marathon in the browser.">
 		<meta name="twitter:image" content="https://deswear.github.io/yasam-maratonu-4d/og.jpg">
-		<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ym71o+iLY2s2mweAjkjQlUTiKeGlJMTX/F2uzyPlah4=' 'wasm-unsafe-eval' blob:; style-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' blob: data:; worker-src 'self' blob:; child-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none';">
+		<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-7PWdtotThhyZyDVxS8o9q7GclQUvMltEa5qBUotHtR4=' 'wasm-unsafe-eval' blob:; style-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' blob: data:; worker-src 'self' blob:; child-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none';">
 		<title>Yaşam Maratonu 4D</title>
 		<link rel="icon" type="image/png" href="index.icon.png" />
 		<link rel="apple-touch-icon" href="index.apple-touch-icon.png" />
-		<link rel="stylesheet" href="shell.css" integrity="sha384-k6R2/LJaZ6XR8VFoUzjLB206rQ3Fyz9csb2JeQ3TnNYGneJ9koeVvZB8TIzzTmpE" crossorigin="anonymous">
+		<link rel="stylesheet" href="shell.css" integrity="sha384-k6R2/LJaZ6XR8VFoUzjLB206rQ3Fyz9csb2JeQ3TnNYGneJ9koeVvZB8TIzzTmpE">
 	</head>
 	<body class="game-shell">
 		<canvas id="canvas">
@@ -44,7 +44,7 @@
 			</div>
 		</div>
 
-		<script src="index.js" integrity="sha384-AAYTODIkaDsNm+84iwuQJbNRZtFIntlCZOtpMAGZJevxy8aY4UMgd9nqpP5PQLS8" crossorigin="anonymous"></script>
+		<script src="index.js" integrity="sha384-AAYTODIkaDsNm+84iwuQJbNRZtFIntlCZOtpMAGZJevxy8aY4UMgd9nqpP5PQLS8"></script>
 		<script>
 const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":219648,"index.wasm":35376909},"focusCanvas":true,"gdextensionLibs":[]};
 const GODOT_THREADS_ENABLED = false;
@@ -76,6 +76,9 @@ const GODOT_THREADS_ENABLED = false;
 		}
 	}
 	window.addEventListener('pointerdown', unlock, true);
+	window.addEventListener('pointerup', unlock, true);
+	window.addEventListener('touchend', unlock, true);
+	window.addEventListener('click', unlock, true);
 	window.addEventListener('keydown', unlock, true);
 }());
 
@@ -106,6 +109,9 @@ const engine = new Engine(GODOT_CONFIG);
 		}
 		statusOverlay.style.visibility = 'visible';
 		statusProgress.style.display = mode === 'progress' ? 'block' : 'none';
+		if (statusLabel) {
+			statusLabel.style.display = mode === 'progress' ? 'block' : 'none';
+		}
 		statusNotice.style.display = mode === 'notice' ? 'block' : 'none';
 		statusMode = mode;
 	}

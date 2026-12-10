@@ -109,6 +109,7 @@ function createOynaHarness(options = {}) {
   let replacedUrl = null;
   const doc = {
     getElementById: (id) => elements.get(id) || null,
+    querySelector: () => null,
     createElement: (tag) => ({ tag, id: '', textContent: '', getContext: () => ({}) }),
     createTextNode: (text) => ({ type: 'text', textContent: text })
   };
@@ -120,6 +121,7 @@ function createOynaHarness(options = {}) {
       hash,
       replace: (u) => { replacedUrl = u; }
     },
+    addEventListener: () => {},
     matchMedia: () => ({ matches: false }),
     WebGL2RenderingContext: function () {},
     AudioContext: function () {},
@@ -143,7 +145,9 @@ function createOynaHarness(options = {}) {
     URL,
     URLSearchParams,
     setInterval: () => 1,
-    clearInterval: () => {}
+    clearInterval: () => {},
+    setTimeout: () => 1,
+    clearTimeout: () => {}
   };
 
   vm.runInNewContext(scriptMatch[1], sandbox, { filename: 'oyna.html' });
@@ -175,7 +179,7 @@ test('all JS/MJS test files and inline HTML scripts pass syntax verification', (
   }
 });
 
-test('oyna.html scopes SW, cache, IndexedDB, and localStorage resets strictly to yasam-maratonu-4d', async () => {
+test('oyna.html scopes SW, cache, IndexedDB, and localStorage resets strictly to yasam-maratonu-4d (including at origin root /)', async () => {
   const harness = createOynaHarness({
     href: 'https://example.github.io/yasam-maratonu-4d/oyna.html?stay=1',
     swScopes: [
@@ -234,6 +238,18 @@ test('oyna.html scopes SW, cache, IndexedDB, and localStorage resets strictly to
   assert.equal(harness.store.get('yasam_maratonu_launch_profile'), 'touch');
   assert.equal(harness.store.get('unrelated_key'), 'keep');
   assert.deepEqual(harness.deletedDbs.sort(), ['/userfs', 'yasam-maratonu-4d-cache']);
+
+  // Root-origin launch (http://localhost:8000/oyna.html) must NOT unregister subpath SWs!
+  const rootHarness = createOynaHarness({
+    href: 'http://localhost:8000/oyna.html?stay=1',
+    swScopes: [
+      'http://localhost:8000/',
+      'http://localhost:8000/sihirli-makine/',
+      'http://localhost:8000/yasam-maratonu-2d/'
+    ]
+  });
+  await rootHarness.elements.get('clearCacheBtn').listeners.click();
+  assert.deepEqual(rootHarness.unregisteredScopes, ['http://localhost:8000/']);
 });
 
 test('oyna.html ?stay=1 invokes pauseCountdown so timer text and button update accurately', () => {

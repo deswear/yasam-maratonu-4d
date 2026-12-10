@@ -17,11 +17,11 @@
   <meta name="twitter:title" content="Yaşam Maratonu 4D" />
   <meta name="twitter:description" content="İzometrik bir yaşam ve zaman maratonu. An isometric life-and-time marathon in the browser." />
   <meta name="twitter:image" content="https://deswear.github.io/yasam-maratonu-4d/og.jpg" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-GKrvcLDYdeFw243MjiHl4WhxXrUAr9uvmsNRSZ2PzRw='; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TxZDRZHrOlsmh4GNtFkZFYJoZjj/MRQts+GON3Rzd14='; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none';" />
   <title>Yaşam Maratonu 4D — Hızlı Başlat / Quick Launch</title>
   <link rel="icon" type="image/png" href="index.icon.png" />
   <link rel="apple-touch-icon" href="index.apple-touch-icon.png" />
-  <link rel="stylesheet" href="shell.css" integrity="sha384-k6R2/LJaZ6XR8VFoUzjLB206rQ3Fyz9csb2JeQ3TnNYGneJ9koeVvZB8TIzzTmpE" crossorigin="anonymous" />
+  <link rel="stylesheet" href="shell.css" integrity="sha384-k6R2/LJaZ6XR8VFoUzjLB206rQ3Fyz9csb2JeQ3TnNYGneJ9koeVvZB8TIzzTmpE" />
 </head>
 <body class="launch-shell">
   <div class="motes" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
@@ -110,6 +110,11 @@
       const stayRequested = params.get("stay") === "1";
       let paused = stayRequested;
       let remaining = 3;
+      let launchTimer = null;
+
+      function getLaunchCard() {
+        return typeof document.querySelector === "function" ? document.querySelector(".launch-card") : null;
+      }
 
       function getAppScopeUrl() {
         try {
@@ -136,7 +141,11 @@
           return false;
         }
         const regScope = reg.scope.endsWith("/") ? reg.scope : reg.scope + "/";
-        return regScope === appScope || regScope.startsWith(appScope);
+        const scopePath = getAppScopePath();
+        if (scopePath && scopePath.length > 1) {
+          return regScope === appScope || regScope.startsWith(appScope);
+        }
+        return regScope === appScope;
       }
 
       function isOwnCacheName(name) {
@@ -214,6 +223,14 @@
 
       function pauseCountdown(reason) {
         paused = true;
+        if (launchTimer !== null) {
+          if (typeof clearTimeout === "function") clearTimeout(launchTimer);
+          launchTimer = null;
+        }
+        const card = getLaunchCard();
+        if (card && card.classList && typeof card.classList.remove === "function") {
+          card.classList.remove("is-leaving");
+        }
         setRing(remaining, "paused");
         if (timerText) {
           timerText.textContent = reason || "Otomatik başlatma duraklatıldı. Hazır olduğunuzda 'Hemen Oyna' düğmesine basın.";
@@ -300,7 +317,14 @@
                   if (createdNew || !db.objectStoreNames.contains("FILE_DATA")) {
                     db.close();
                     if (createdNew) {
-                      try { indexedDB.deleteDatabase(dbName); } catch (e) {}
+                      try {
+                        const delReq = indexedDB.deleteDatabase(dbName);
+                        const done = function () { resDb({ entries: 0, bytes: 0 }); };
+                        delReq.onsuccess = done;
+                        delReq.onerror = done;
+                        delReq.onblocked = done;
+                        return;
+                      } catch (e) {}
                     }
                     resDb({ entries: 0, bytes: 0 });
                     return;
@@ -312,12 +336,18 @@
                     allReq.onsuccess = function () {
                       const items = allReq.result || [];
                       let bytes = 0;
+                      let fileCount = 0;
                       for (let i = 0; i < items.length; i += 1) {
                         const it = items[i];
-                        if (it && it.contents && it.contents.byteLength) bytes += it.contents.byteLength;
+                        if (!it) continue;
+                        const isFile = it.contents != null || (typeof it.mode === "number" && (it.mode & 61440) === 32768);
+                        if (isFile) {
+                          fileCount += 1;
+                          if (it.contents && it.contents.byteLength) bytes += it.contents.byteLength;
+                        }
                       }
                       db.close();
-                      resDb({ entries: items.length, bytes: bytes });
+                      resDb({ entries: fileCount, bytes: bytes });
                     };
                     allReq.onerror = function () {
                       db.close();
@@ -553,31 +583,50 @@
       }
 
       function launch() {
-        const card = document.querySelector(".launch-card");
-        if (card && card.classList) card.classList.add("is-leaving");
-        const go = function () { window.location.replace(buildTargetUrl()); };
-        if (typeof setTimeout === "function") setTimeout(go, 200);
+        if (paused || launchTimer !== null) return;
+        const card = getLaunchCard();
+        if (card && card.classList && typeof card.classList.add === "function") {
+          card.classList.add("is-leaving");
+        }
+        const go = function () {
+          launchTimer = null;
+          if (paused) return;
+          window.location.replace(buildTargetUrl());
+        };
+        if (typeof setTimeout === "function") launchTimer = setTimeout(go, 200);
         else go();
       }
 
-      const interval = setInterval(function () {
-        if (paused) return;
+      setInterval(function () {
+        if (paused || launchTimer !== null) return;
         remaining -= 1;
         const ce = document.getElementById("countdown");
         if (ce) ce.textContent = String(Math.max(0, remaining));
         setRing(remaining, "running");
         if (remaining <= 0) {
-          clearInterval(interval);
           launch();
         }
       }, 1000);
 
+      if (typeof window.addEventListener === "function") {
+        window.addEventListener("pageshow", function () {
+          if (launchTimer !== null) {
+            if (typeof clearTimeout === "function") clearTimeout(launchTimer);
+            launchTimer = null;
+          }
+          const card = getLaunchCard();
+          if (card && card.classList && typeof card.classList.remove === "function") {
+            card.classList.remove("is-leaving");
+          }
+        });
+      }
+
       toggleBtn.addEventListener("click", function () {
-        paused = !paused;
-        if (paused) {
+        if (!paused) {
           writeAutolaunch("off");
           pauseCountdown();
         } else {
+          paused = false;
           writeAutolaunch("on");
           remaining = 3;
           renderCountdownNote(remaining);

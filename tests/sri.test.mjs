@@ -21,13 +21,14 @@ test('index.js is self-hosted and pinned with a matching sha384 integrity hash',
   const attrs = tags[0][1];
   assert.match(attrs, /src="index\.js"/);
   assert.match(attrs, new RegExp(`integrity="${expected.replace(/[+/]/g, '\\$&')}"`));
-  assert.match(attrs, /crossorigin="anonymous"/);
+  assert.doesNotMatch(attrs, /\bcrossorigin=/i);
   assert.doesNotMatch(html, /<script\b[^>]*\bsrc\s*=\s*["']https?:/i);
 });
 
-test('HTML pages do not load remote scripts or stylesheets', () => {
+test('HTML pages do not load remote scripts or stylesheets or force CORS on same-origin assets', () => {
   for (const file of ['index.html', 'oyna.html']) {
     const html = read(file);
     assert.doesNotMatch(html, /<(?:script|link)\b[^>]+\b(?:src|href)\s*=\s*["']https?:/i, file);
+    assert.doesNotMatch(html, /<link\b[^>]*href="shell\.css"[^>]*\bcrossorigin=/i, file);
   }
 });
