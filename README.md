@@ -4,7 +4,7 @@
 
 🇬🇧 **Official Godot 4.3 WebAssembly 3D release** compiled from the native Godot project (`index.wasm` + `index.pck`), running the full 3D Sisyphus 4D RPG directly in the browser.
 
-- 🎮 **Hemen Oyna / Play Real 3D Game:** https://berkehanbudak1-byte.github.io/yasam-maratonu-4d/
-- 🔁 **Direct Redirect (`/oyna.html`):** https://berkehanbudak1-byte.github.io/yasam-maratonu-4d/oyna.html
+- 🎮 **Hemen Oyna / Play Real 3D Game:** https://deswear.github.io/yasam-maratonu-4d/
+- 🔁 **Direct Redirect (`/oyna.html`):** https://deswear.github.io/yasam-maratonu-4d/oyna.html
 - 🌍 **NewsMatrix Global OSINT:** https://newsmatrix.news/en
 - 𝕏 **Canlı Akış / Live Updates:** https://x.com/newsmatrixTR
