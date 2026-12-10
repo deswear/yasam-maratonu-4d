@@ -1,10 +1,24 @@
-﻿# Yaşam Maratonu 4D — Official Godot 4.3 WebAssembly 3D Build (TR / EN)
+﻿# Yaşam Maratonu 4D
 
-🇹🇷 **Gerçek 3D Godot 4.3 RPG sürümü** (`project.godot` + 5.405 satırlık `main.gd` + `game_data.gd` -> WebAssembly/WebGL2). Zaman (gün/gece, mevsimler, yaşlanma, geçmiş benlik yankısı), savaş, görevler ve 3D dünya doğrudan tarayıcıda çalışır.
+Tarayıcıda oynanan izometrik bir yaşam ve zaman maratonu. Kasabada yürü, görevi takip et, günü ve mevsimi ilerle — saat durmaz.
 
-🇬🇧 **Official Godot 4.3 WebAssembly 3D release** compiled from the native Godot project (`index.wasm` + `index.pck`), running the full 3D Sisyphus 4D RPG directly in the browser.
+An isometric life-and-time marathon in the browser. Walk the town, follow the quest, and keep moving: the clock does not stop.
 
-- 🎮 **Hemen Oyna / Play Real 3D Game:** https://deswear.github.io/yasam-maratonu-4d/
-- 🔁 **Direct Redirect (`/oyna.html`):** https://deswear.github.io/yasam-maratonu-4d/oyna.html
-- 🌍 **NewsMatrix Global OSINT:** https://newsmatrix.news/en
-- 𝕏 **Canlı Akış / Live Updates:** https://x.com/newsmatrixTR
+**Oyna / Play:** https://deswear.github.io/yasam-maratonu-4d/
+
+Hızlı başlatma sayfası / Quick launch: https://deswear.github.io/yasam-maratonu-4d/oyna.html
+
+![Yaşam Maratonu 4D title screen](docs/screenshot.png)
+
+## Kontroller / Controls
+
+- **WASD** veya ok tuşları — yürü. Dokunmatikte ekrandaki yön pad'i. / Walk. Touch screens use the on-screen pad.
+- **Z / Space / Enter** — konuş, kullan, onayla. / Talk, use, and confirm.
+- **Q / E** veya fare tekerleği — kamera mesafesi. / Camera distance.
+- **H / Esc** — rehber. / Guide.
+- **F5** — kaydet. **Tab** — harita. / Save and map.
+
+Oyun Godot 4.3 WebAssembly derlemesidir ve WebGL2 ister.
+
+- https://newsmatrix.news/en
+- https://x.com/newsmatrixTR

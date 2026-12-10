@@ -2,275 +2,66 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="referrer" content="no-referrer" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-0A1p913ClqYQeBB4rACVcsHNrhIvFFI5g4E6QRMAyY8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none';" />
+  <meta name="description" content="Yaşam Maratonu 4D — tarayıcıda izometrik bir yaşam ve zaman maratonu. Walk the town while the clock keeps moving." />
+  <meta name="theme-color" content="#080d1a" />
+  <meta property="og:title" content="Yaşam Maratonu 4D" />
+  <meta property="og:description" content="İzometrik bir yaşam ve zaman maratonu. An isometric life-and-time marathon in the browser." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://deswear.github.io/yasam-maratonu-4d/oyna.html" />
+  <meta property="og:image" content="https://deswear.github.io/yasam-maratonu-4d/og.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Yaşam Maratonu 4D" />
+  <meta name="twitter:description" content="İzometrik bir yaşam ve zaman maratonu. An isometric life-and-time marathon in the browser." />
+  <meta name="twitter:image" content="https://deswear.github.io/yasam-maratonu-4d/og.jpg" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-GKrvcLDYdeFw243MjiHl4WhxXrUAr9uvmsNRSZ2PzRw='; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none';" />
   <title>Yaşam Maratonu 4D — Hızlı Başlat / Quick Launch</title>
-  <style>
-    :root {
-      --bg: #080d1a;
-      --card: rgba(15, 23, 42, 0.88);
-      --border: rgba(245, 185, 66, 0.35);
-      --gold: #f5b942;
-      --gold-hover: #ffd166;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      min-height: 100vh;
-      display: grid;
-      place-items: center;
-      padding: 1.25rem;
-      background: radial-gradient(circle at 50% 20%, #162447 0%, var(--bg) 70%);
-      color: var(--text);
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    }
-    .launch-card {
-      width: min(680px, 100%);
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 2rem;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
-      backdrop-filter: blur(12px);
-    }
-    .badge-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 0.75rem;
-      flex-wrap: wrap;
-      margin-bottom: 0.75rem;
-    }
-    .badge {
-      font-size: 0.78rem;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      padding: 0.3rem 0.75rem;
-      border-radius: 999px;
-      background: rgba(56, 189, 248, 0.14);
-      color: var(--accent);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-    }
-    h1 {
-      margin: 0.25rem 0 0.5rem;
-      font-size: clamp(1.6rem, 3.5vw, 2.2rem);
-      color: var(--gold);
-    }
-    .subtitle {
-      margin: 0 0 1.5rem;
-      color: var(--muted);
-      font-size: 0.98rem;
-      line-height: 1.5;
-    }
-    .controls-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 0.9rem;
-      margin-bottom: 1.6rem;
-    }
-    .ctrl-box {
-      background: rgba(8, 13, 26, 0.65);
-      border: 1px solid rgba(148, 163, 184, 0.2);
-      border-radius: 12px;
-      padding: 0.9rem 1rem;
-    }
-    .ctrl-box h3 {
-      margin: 0 0 0.4rem;
-      font-size: 0.9rem;
-      color: var(--accent);
-    }
-    .ctrl-box p {
-      margin: 0;
-      font-size: 0.85rem;
-      color: var(--text);
-      line-height: 1.45;
-    }
-    kbd {
-      display: inline-block;
-      padding: 0.12rem 0.42rem;
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: var(--gold);
-      background: rgba(245, 185, 66, 0.14);
-      border: 1px solid rgba(245, 185, 66, 0.4);
-      border-radius: 6px;
-      font-family: monospace;
-    }
-    .actions {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
-    }
-    .btn-play {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.5rem;
-      padding: 0.85rem 1.6rem;
-      border-radius: 12px;
-      background: var(--gold);
-      color: #080d1a;
-      font-weight: 800;
-      font-size: 1rem;
-      text-decoration: none;
-      border: none;
-      cursor: pointer;
-      transition: transform 0.15s ease, background 0.15s ease;
-    }
-    .btn-play:hover {
-      background: var(--gold-hover);
-      transform: translateY(-1px);
-    }
-    .btn-secondary {
-      background: transparent;
-      color: var(--muted);
-      border: 1px solid rgba(148, 163, 184, 0.3);
-      padding: 0.65rem 1rem;
-      border-radius: 10px;
-      cursor: pointer;
-      font-size: 0.85rem;
-    }
-    .btn-secondary:hover {
-      color: var(--text);
-      border-color: var(--text);
-    }
-    .timer-note {
-      margin-top: 1rem;
-      font-size: 0.84rem;
-      color: var(--muted);
-    }
-    .diag-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-      margin: 0 0 1.25rem;
-      padding: 0.65rem 0.85rem;
-      border-radius: 12px;
-      background: rgba(8, 13, 26, 0.72);
-      border: 1px solid rgba(56, 189, 248, 0.25);
-      align-items: center;
-      justify-content: space-between;
-    }
-    .diag-title {
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-    }
-    .diag-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.45rem;
-    }
-    .diag-chip {
-      font-size: 0.75rem;
-      font-weight: 700;
-      padding: 0.22rem 0.6rem;
-      border-radius: 999px;
-      border: 1px solid rgba(148, 163, 184, 0.3);
-      background: rgba(15, 23, 42, 0.9);
-      color: var(--text);
-    }
-    .diag-chip.ok {
-      color: #4ade80;
-      border-color: rgba(74, 222, 128, 0.4);
-      background: rgba(22, 101, 52, 0.25);
-    }
-    .diag-chip.warn {
-      color: var(--gold);
-      border-color: rgba(245, 185, 66, 0.45);
-      background: rgba(120, 53, 15, 0.25);
-    }
-    .diag-chip.err {
-      color: #f87171;
-      border-color: rgba(248, 113, 113, 0.45);
-      background: rgba(127, 29, 29, 0.28);
-    }
-    .panel-box {
-      background: rgba(8, 13, 26, 0.72);
-      border: 1px solid rgba(148, 163, 184, 0.22);
-      border-radius: 12px;
-      padding: 0.85rem 1rem;
-      margin-bottom: 1rem;
-    }
-    .panel-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 0.6rem;
-      flex-wrap: wrap;
-      margin-bottom: 0.6rem;
-    }
-    .tools-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.55rem;
-      margin-top: 0.75rem;
-      align-items: center;
-    }
-    .btn-mini {
-      background: rgba(15, 23, 42, 0.9);
-      color: var(--text);
-      border: 1px solid rgba(148, 163, 184, 0.32);
-      padding: 0.42rem 0.75rem;
-      border-radius: 8px;
-      cursor: pointer;
-      font-size: 0.78rem;
-      font-weight: 600;
-    }
-    .btn-mini:hover {
-      border-color: var(--accent);
-    }
-    .btn-danger {
-      border-color: rgba(248, 113, 113, 0.45);
-      color: #fca5a5;
-    }
-    .btn-danger:hover {
-      border-color: #f87171;
-      background: rgba(127, 29, 29, 0.32);
-    }
-    .confirm-bar {
-      display: none;
-      margin-top: 0.65rem;
-      padding: 0.6rem 0.8rem;
-      border-radius: 9px;
-      border: 1px solid rgba(248, 113, 113, 0.45);
-      background: rgba(127, 29, 29, 0.25);
-      font-size: 0.79rem;
-      color: #fecaca;
-      gap: 0.5rem;
-      align-items: center;
-      flex-wrap: wrap;
-    }
-    .confirm-bar.open {
-      display: flex;
-    }
-    .status-line {
-      margin: 0.55rem 0 0;
-      font-size: 0.78rem;
-      color: var(--accent);
-      min-height: 1.1em;
-    }
-  </style>
+  <link rel="icon" type="image/png" href="index.icon.png" />
+  <link rel="apple-touch-icon" href="index.apple-touch-icon.png" />
+  <link rel="stylesheet" href="shell.css" integrity="sha384-k6R2/LJaZ6XR8VFoUzjLB206rQ3Fyz9csb2JeQ3TnNYGneJ9koeVvZB8TIzzTmpE" crossorigin="anonymous" />
 </head>
-<body>
+<body class="launch-shell">
+  <div class="motes" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
   <main class="launch-card">
     <div class="badge-row">
-      <span class="badge">Godot 4.3 · 3D/4D WebAssembly</span>
+      <span class="badge">Godot 4.3 · WebGL2</span>
       <span class="badge">TR / EN</span>
     </div>
     <h1>Yaşam Maratonu 4D</h1>
     <p class="subtitle">
-      4 Boyutlu Yaşam ve Zaman Maratonu Simülasyonu · 4D Life &amp; Time Marathon Simulation
+      Kasabada yürü, görevi takip et, saatin akmasına izin ver. Walk the town while time keeps moving.
     </p>
+
+    <div class="actions">
+      <a id="playNow" class="btn-play" href="./index.html">Hemen Oyna / Play Now</a>
+      <button id="toggleTimer" type="button" class="btn-secondary">Otomatik Başlatmayı Durdur / Pause Auto-Launch</button>
+      <div id="countRing" data-remaining="3" data-state="running" aria-hidden="true"></div>
+    </div>
+    <p id="timerText" class="timer-note">
+      Oyun <strong id="countdown">3</strong> saniye içinde otomatik başlatılıyor...
+    </p>
+
+    <section class="controls-grid" aria-label="Kontroller / Controls">
+      <div class="ctrl-box">
+        <h3>Yürü / Walk</h3>
+        <p><kbd>WASD</kbd> veya <kbd>Ok Tuşları</kbd> ile kasabada yürü. Dokunmatikte ekrandaki yön pad'i. On-screen pad on touch.</p>
+      </div>
+      <div class="ctrl-box">
+        <h3>Konuş / Interact</h3>
+        <p><kbd>Z</kbd> <kbd>Space</kbd> <kbd>Enter</kbd> ile konuş, kullan ve onayla. Talk, use, and confirm.</p>
+      </div>
+      <div class="ctrl-box">
+        <h3>Kamera / Camera</h3>
+        <p><kbd>Q</kbd> <kbd>E</kbd> veya fare tekerleği ile kamera mesafesi. Mouse wheel changes the camera distance.</p>
+      </div>
+      <div class="ctrl-box">
+        <h3>Sistem / System</h3>
+        <p><kbd>H</kbd> veya <kbd>Esc</kbd> rehber · <kbd>F5</kbd> kaydet · <kbd>Tab</kbd> harita. Guide, save, and map.</p>
+      </div>
+    </section>
 
     <div class="diag-bar" id="diagnosticsBadge" role="status" aria-live="polite">
       <span class="diag-title">Sistem Hazırlık Tanısı / System Diagnostics</span>
@@ -281,16 +72,17 @@
       </div>
     </div>
 
-    <section class="panel-box" id="telemetryPanel" aria-label="Kayıt Verisi Telemetrisi ve Güvenli Sıfırlama">
+    <details class="panel-box" id="telemetryPanel">
+      <summary>Kayıt verisi / Save data</summary>
       <div class="panel-head">
-        <span class="diag-title">Kayıt Verisi Telemetrisi / Save-Data Inspector</span>
+        <span class="diag-title">Telemetri / Inspector</span>
         <button type="button" class="btn-mini" id="refreshTelemetry">Yenile / Refresh</button>
       </div>
       <div class="diag-chips" id="telemetryChips">
         <span class="diag-chip" id="telIdb">IndexedDB (/userfs): Taranıyor...</span>
         <span class="diag-chip" id="telQuota">Kota / Quota: Taranıyor...</span>
-        <span class="diag-chip" id="telCache">Asset Cache: Taranıyor...</span>
         <span class="diag-chip" id="telLocal">LocalStorage: Taranıyor...</span>
+        <span class="diag-chip" id="telCache">Asset Cache: Taranıyor...</span>
       </div>
       <div class="tools-row">
         <button type="button" class="btn-mini" id="clearCacheBtn">Önbelleği Temizle / Clear Asset Cache (Safe)</button>
@@ -302,37 +94,10 @@
         <button type="button" class="btn-mini" id="cancelResetSaveBtn">İptal / Cancel</button>
       </div>
       <p class="status-line" id="resetStatus" aria-live="polite"></p>
-    </section>
-
-    <section class="controls-grid" aria-label="Kontroller / Controls">
-      <div class="ctrl-box">
-        <h3>Hareket / Movement</h3>
-        <p><kbd>WASD</kbd> veya <kbd>Ok Tuşları</kbd> ile şerit ve yön kontrolü · Lane &amp; directional steering</p>
-      </div>
-      <div class="ctrl-box">
-        <h3>4D Zaman &amp; Boyut Geçişi</h3>
-        <p><kbd>Space</kbd> / <kbd>E</kbd> / <kbd>Q</kbd> ile zıplama ve 4D zaman-boyut faz geçişi · 4D dimension phase shift</p>
-      </div>
-      <div class="ctrl-box">
-        <h3>Dokunmatik &amp; Mobil / Touch</h3>
-        <p>Ekran üstü sanal kontroller ve kaydırma hareketleri desteklenir · On-screen touch &amp; swipe ready</p>
-      </div>
-      <div class="ctrl-box">
-        <h3>Kamera &amp; Duraklat / System</h3>
-        <p><kbd>C</kbd> Kamera açısı · <kbd>Esc</kbd> / <kbd>P</kbd> Duraklatma menüsü (Pause menu)</p>
-      </div>
-    </section>
-
-    <div class="actions">
-      <a id="playNow" class="btn-play" href="./index.html">▶ Hemen Oyna / Play Now</a>
-      <button id="toggleTimer" type="button" class="btn-secondary">Otomatik Başlatmayı Durdur / Pause Auto-Launch</button>
-    </div>
-    <p id="timerText" class="timer-note">
-      Oyun <strong id="countdown">3</strong> saniye içinde otomatik başlatılıyor... (Redirecting to WebAssembly engine)
-    </p>
+    </details>
   </main>
 
-  <script>
+<script>
     (function () {
       const APP_STORAGE_PREFIXES = ["ym4d_", "yasam_maratonu_4d_"];
       const APP_CACHE_PREFIXES = ["yasam-maratonu-4d", "yasam_maratonu_4d", "ym4d"];
@@ -404,6 +169,29 @@
         return false;
       }
 
+      const AUTOLAUNCH_KEY = "ym4d_autolaunch";
+
+      function readAutolaunch() {
+        try {
+          const saved = localStorage.getItem(AUTOLAUNCH_KEY);
+          if (saved === "on" || saved === "off") return saved;
+        } catch (e) {}
+        return "on";
+      }
+
+      function writeAutolaunch(value) {
+        if (value !== "on" && value !== "off") return;
+        try { localStorage.setItem(AUTOLAUNCH_KEY, value); } catch (e) {}
+      }
+
+      function setRing(seconds, state) {
+        const ring = document.getElementById("countRing");
+        if (!ring || typeof ring.setAttribute !== "function") return;
+        const n = Math.max(0, Math.trunc(Number(seconds) || 0));
+        ring.setAttribute("data-remaining", String(n));
+        if (state) ring.setAttribute("data-state", state);
+      }
+
       function sanitizeHash(rawHash) {
         if (typeof rawHash !== "string") return "";
         return /^#[A-Za-z0-9_/-]{1,64}$/.test(rawHash) ? rawHash : "";
@@ -426,6 +214,7 @@
 
       function pauseCountdown(reason) {
         paused = true;
+        setRing(remaining, "paused");
         if (timerText) {
           timerText.textContent = reason || "Otomatik başlatma duraklatıldı. Hazır olduğunuzda 'Hemen Oyna' düğmesine basın.";
         }
@@ -709,6 +498,9 @@
       }
 
       if (playBtn) playBtn.setAttribute("href", buildTargetUrl());
+      if (readAutolaunch() === "off") {
+        pauseCountdown("Otomatik başlatma kapalı. Hazır olduğunuzda 'Hemen Oyna' düğmesine basın.");
+      }
       if (stayRequested) {
         pauseCountdown("Otomatik başlatma duraklatıldı (?stay=1). Hazır olduğunuzda 'Hemen Oyna' düğmesine basın.");
       }
@@ -757,10 +549,15 @@
           strong,
           document.createTextNode(" saniye içinde otomatik başlatılıyor...")
         );
+        setRing(seconds, "running");
       }
 
       function launch() {
-        window.location.replace(buildTargetUrl());
+        const card = document.querySelector(".launch-card");
+        if (card && card.classList) card.classList.add("is-leaving");
+        const go = function () { window.location.replace(buildTargetUrl()); };
+        if (typeof setTimeout === "function") setTimeout(go, 200);
+        else go();
       }
 
       const interval = setInterval(function () {
@@ -768,6 +565,7 @@
         remaining -= 1;
         const ce = document.getElementById("countdown");
         if (ce) ce.textContent = String(Math.max(0, remaining));
+        setRing(remaining, "running");
         if (remaining <= 0) {
           clearInterval(interval);
           launch();
@@ -777,8 +575,10 @@
       toggleBtn.addEventListener("click", function () {
         paused = !paused;
         if (paused) {
+          writeAutolaunch("off");
           pauseCountdown();
         } else {
+          writeAutolaunch("on");
           remaining = 3;
           renderCountdownNote(remaining);
           toggleBtn.textContent = "Otomatik Başlatmayı Durdur / Pause Auto-Launch";
